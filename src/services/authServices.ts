@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { jwtDecode } from 'jwt-decode';
 import { apiRequest } from './api';
 import { clearSession, getToken, saveSession } from './session';
@@ -105,4 +106,37 @@ export async function getCurrentSession()
     }
 
     return await response.json();
+}
+
+export async function resetPassword(token: string, newPassword: string)
+{
+    const response = await apiRequest('/api/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ token, newPassword}),
+    });
+
+    if(response.status === 204){
+        router.replace('/');
+        return { status: 204 };
+    }
+
+     const data = await response.json().catch(() => ({}));
+
+    throw new Error(data.error || data.message || 'Unable to reset password.');
+}
+
+export async function forgotPassword(email: string)
+{
+    const response = await apiRequest('/api/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || 'Unable to process forgot password request.');
+    }   
+
+    return data;
 }

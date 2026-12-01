@@ -176,13 +176,17 @@ export default function AuthScreen()
             </Text>
           </TouchableOpacity>
 
-          {/* <Button
-            title={isLoading ? "Logging in..." : "Sign In"}
-            onPress={doLogin}
-            disabled={isLoading}
-            color="#ffc107"
-            
-          /> */}
+          <View style={styles.forgotPasswordContainer}>
+              <Text style={styles.forgotPasswordText}>
+                Forgot Password?{" "}
+              </Text>
+
+            <Pressable onPress={() => router.push("./forgotPassword")}>
+              <Text style={styles.forgotPasswordButton}>
+                Reset Here.
+              </Text>
+            </Pressable>
+          </View>
 
       </View>
       )}
@@ -226,6 +230,19 @@ export default function AuthScreen()
               {isLoading ? "Registering..." : "Register"}
             </Text>
           </TouchableOpacity>
+
+           <View style={styles.forgotPasswordContainer}>
+              <Text style={styles.forgotPasswordText}>
+                Forgot Password?{" "}
+              </Text>
+
+            <Pressable onPress={() => router.push("./forgotPassword")}>
+              <Text style={styles.forgotPasswordButton}>
+                Reset Here.
+              </Text>
+            </Pressable>
+          </View>
+          
         </View>
       )}
       {/* Feedback */}
@@ -373,4 +390,24 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 16,
   },
+
+  forgotPasswordContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 16,
+},
+
+forgotPasswordText: {
+    fontWeight: "bold",
+    color: "#2b2119",
+    fontFamily: 'PatrickHand_400Regular',
+},
+
+forgotPasswordButton: {
+    fontWeight: "bold",
+    color: "#000000",
+    fontFamily: 'PatrickHand_400Regular',
+},
+
 });
