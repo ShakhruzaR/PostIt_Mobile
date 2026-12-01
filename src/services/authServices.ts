@@ -140,3 +140,35 @@ export async function forgotPassword(email: string)
 
     return data;
 }
+
+export async function verifyEmail(token: string)
+{
+    const response = await apiRequest('/api/verify-email', {
+        method: 'POST',
+        body: JSON.stringify({ token }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || 'Unable to verify email address.');
+    }   
+
+    return data;
+}
+
+export async function verifyEmailResend(email: string)
+{
+    const response = await apiRequest('/api/resend-verification', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+    });
+    
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || 'Unable to resend verification email.');
+    }   
+
+    return data;
+}

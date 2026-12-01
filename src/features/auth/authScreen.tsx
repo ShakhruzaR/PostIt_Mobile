@@ -69,6 +69,9 @@ export default function AuthScreen()
       await register({name: regName, email: regEmail, password: regPassword});
 
       setSuccessMessage("Registration successful!");
+
+      //add redirect to verification page
+      router.replace({ pathname: "/auth/emailVerification", params: { email: regEmail.trim() } });
     }
     catch (error)
     {

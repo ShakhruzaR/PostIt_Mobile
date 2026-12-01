@@ -241,6 +241,7 @@ const styles = StyleSheet.create({
         color: "#2b2119",
         textAlign: "center",
         marginBottom: 16,
+        fontFamily: "PatrickHand_400Regular",
     },
 
     searchContainer: {
@@ -257,6 +258,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         marginBottom: 16,
         color: "#2b2119",
+        fontFamily: "PatrickHand_400Regular",
     },
 
     boardScroll: {
