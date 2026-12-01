@@ -4,6 +4,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, Text
 import { clearSession, getSession, Session } from "../../services/session";
 import { api, AuthError } from "../board/api";
 import { Board } from "../board/types";
+import CreateModal from "./createModal";
 
 
 function BoardCard({
@@ -19,9 +20,8 @@ function BoardCard({
                 source={require("../../../assets/images/note_yellow.png")}
                 style={styles.boardNote}
                 resizeMode="stretch"
-                
             />
-
+            
             <Text style={styles.boardTitle}>{title}</Text>
             <Text style={styles.boardArrow}>›</Text>
         </Pressable>
@@ -182,10 +182,20 @@ export default function Dashboard() {
                     )}
                 </View>
             </ScrollView>
+
+            {modal && (
+                <CreateModal
+                    onClose={() => setModal(false)}
+                    onCreate={async () => {
+                        const result = await api.listBoards();
+                        setBoards(result.boards);
+                    }}
+                />
+            )}
         </View>
     );
-
 }
+
 
 const styles = StyleSheet.create({
     container: {
