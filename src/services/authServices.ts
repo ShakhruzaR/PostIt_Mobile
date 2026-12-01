@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { jwtDecode } from 'jwt-decode';
 import { apiRequest } from './api';
 import { clearSession, getToken, saveSession } from './session';
@@ -25,7 +26,7 @@ type RegisterInput = {
 }
 
 export async function login(input: LoginInput) {
-    const response = await apiRequest('/login', {
+    const response = await apiRequest('/api/login', {
         method: 'POST',
         body: JSON.stringify(input)
     });
@@ -52,7 +53,7 @@ export async function logout()
 
 export async function register(input: RegisterInput)
 {
-    const response = await apiRequest('/register', {
+    const response = await apiRequest('/api/register', {
         method: 'POST',
         body: JSON.stringify(input)
     });
@@ -89,7 +90,7 @@ export async function getCurrentSession()
         return null;
     }
 
-    const response = await apiRequest(`/users/${userId}`, {
+    const response = await apiRequest(`/api/users/${userId}`, {
         method: 'GET',
     });
 
@@ -105,4 +106,69 @@ export async function getCurrentSession()
     }
 
     return await response.json();
+}
+
+export async function resetPassword(token: string, newPassword: string)
+{
+    const response = await apiRequest('/api/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ token, newPassword}),
+    });
+
+    if(response.status === 204){
+        router.replace('/');
+        return { status: 204 };
+    }
+
+     const data = await response.json().catch(() => ({}));
+
+    throw new Error(data.error || data.message || 'Unable to reset password.');
+}
+
+export async function forgotPassword(email: string)
+{
+    const response = await apiRequest('/api/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || 'Unable to process forgot password request.');
+    }   
+
+    return data;
+}
+
+export async function verifyEmail(token: string)
+{
+    const response = await apiRequest('/api/verify-email', {
+        method: 'POST',
+        body: JSON.stringify({ token }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || 'Unable to verify email address.');
+    }   
+
+    return data;
+}
+
+export async function verifyEmailResend(email: string)
+{
+    const response = await apiRequest('/api/resend-verification', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+    });
+    
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || 'Unable to resend verification email.');
+    }   
+
+    return data;
 }
