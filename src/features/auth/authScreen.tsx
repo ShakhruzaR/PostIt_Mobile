@@ -39,7 +39,7 @@ export default function AuthScreen()
       setSuccessMessage("Login successful!");
 
       //add redirect to home page or dashboard here
-      router.replace("/board");
+      router.replace("/dashboard");
     }
     catch (error)
     {
@@ -242,7 +242,7 @@ export default function AuthScreen()
               </Text>
             </Pressable>
           </View>
-          
+
         </View>
       )}
       {/* Feedback */}

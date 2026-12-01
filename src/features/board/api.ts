@@ -1,5 +1,5 @@
-import type { Board, AnyItem, NewItem } from './types';
 import { getToken } from '@/services/session';
+import type { AnyItem, Board, NewItem } from './types';
 
 const BASE = String(process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '');
 
@@ -52,6 +52,8 @@ export const api = {
   createBoard: (title: string) => request<{ board: Board }>('/boards', { method: 'POST', body: { title } }),
 
   getBoard: (boardId: string) => request<{ board: Board }>(`/boards/${boardId}`),
+
+  listBoards: () => request<{ boards: Board[] }>('/boards'),
 
   /** Owner only. */
   updateBoard: (boardId: string, patch: Partial<Pick<Board, 'title' | 'background_image'>>) =>
