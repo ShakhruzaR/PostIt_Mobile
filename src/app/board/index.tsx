@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { View, Text, ActivityIndicator, Button } from 'react-native';
-import { router } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, AuthError } from '@/features/board/api';
 import { clearSession } from '@/services/session';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Button, Text, View } from 'react-native';
 
 const LAST_BOARD = 'boardId';
 
