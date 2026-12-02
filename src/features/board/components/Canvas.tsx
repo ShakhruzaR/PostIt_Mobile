@@ -154,11 +154,13 @@ const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
       const v = view();
       const { items: its, selectedId: sid, editingId: eid, onSelect: select } = live.current;
       const sel = its.find((i) => i._id === sid);
-      if (sel && !eid && pickControl(v, sel, e.x, e.y)) return; // tapped a handle, not the board
+
+      if (sel && !eid && pickControl(v, sel, e.x, e.y)) return;
+
       const b = toBoard(v, e.x, e.y);
       const hit = pickItem(its, b.x, b.y);
+
       if (!hit) select(null);
-      else if (hit._id === sid && hit.type === 'link') Linking.openURL(hit.content.url);
       else select(hit._id);
     },
   });
@@ -170,7 +172,12 @@ const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
       const { items: its, onStartEdit: startEdit } = live.current;
       const b = toBoard(view(), e.x, e.y);
       const hit = pickItem(its, b.x, b.y);
-      if (hit?.type === 'text') startEdit(hit._id);
+
+      if (hit?.type === 'text') {
+        startEdit(hit._id);
+      } else if (hit?.type === 'link') {
+        Linking.openURL(hit.content.url);
+      }
     },
   });
 
