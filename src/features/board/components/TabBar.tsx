@@ -28,13 +28,22 @@ export default function TabBar({ tab, onChange, openReminders }: {
   const { bottom } = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(bottom, 8) }]}>
-      <TabButton label="Board" icon="sticky" active={tab === 'board'} onPress={() => onChange('board')} />
-      <TabButton
-        label="Reminders" icon="bell" active={tab === 'reminders'}
-        badge={openReminders} onPress={() => onChange('reminders')}
-      />
+        <TabButton
+        label="Reminders"
+        icon="bell"
+        active={tab === 'reminders'}
+        badge={openReminders}
+        onPress={() => onChange('reminders')}
+        />
+
+        <TabButton
+        label="Board"
+        icon="sticky"
+        active={tab === 'board'}
+        onPress={() => onChange('board')}
+        />
     </View>
-  );
+    );
 }
 
 const styles = StyleSheet.create({
