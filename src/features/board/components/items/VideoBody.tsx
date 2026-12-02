@@ -1,7 +1,6 @@
 import { View, Text, Image, Pressable, Linking, StyleSheet } from 'react-native';
 import type { VideoContent } from '@/features/board/types';
 import { PB, shadow } from '@/constants/postit';
-import { platformApiLevel } from 'expo-device';
 
 export default function VideoBody({ content }: { content: VideoContent}) {
     return (

@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { forwardRef, useImperativeHandle, useEffect, useRef } from 'react';
+import { Image, Linking, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { CanvasItem, ContentPatch, Frame, Viewport } from '../types';
-import { clamp, HANDLES, normaliseAngle, resizeFrame, MAX_ZOOM, MIN_ZOOM } from '../utils';
+import { clamp, HANDLES, normaliseAngle, resizeFrame, MAX_ZOOM, MIN_ZOOM, fitViewport, backgroundColor } from '../utils';
 import type { Handle } from '../utils';
 import CanvasElement from './CanvasElement';
 import { ROT } from './SelectionBox';
@@ -86,6 +86,7 @@ interface Props {
   items: CanvasItem[];
   selectedId: string | null;
   initialViewport: Viewport;
+  background : string;
   onViewport: (vp: Viewport) => void; // called when a gesture ends (used to save)
   onSelect: (id: string | null) => void;
   onChange: (id: string, patch: ContentPatch) => void;
@@ -95,9 +96,19 @@ interface Props {
   onStopEdit: () => void;
 }
 
-export default function Canvas({
-  items, selectedId, editingId, initialViewport, onViewport, onSelect, onChange, onBringToFront, onStartEdit, onStopEdit,
-}: Props) {
+export type CanvasHandle = {
+  center: () => { x: number; y: number }; // board point at the middle of the visible area
+  zoomBy: (factor: number) => void;
+  fit: () => void;
+};
+
+const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
+  {
+    items, selectedId, editingId, background, initialViewport,
+    onViewport, onSelect, onChange, onBringToFront, onStartEdit, onStopEdit,
+  },
+  ref,
+) {
   const x = useSharedValue(initialViewport.x);
   const y = useSharedValue(initialViewport.y);
   const zoom = useSharedValue(initialViewport.zoom);
@@ -110,6 +121,31 @@ export default function Canvas({
 
   const view = (): Viewport => ({ x: x.value, y: y.value, zoom: zoom.value });
   const commit = () => onViewport({ x: x.value, y: y.value, zoom: zoom.value });
+
+  const size = useRef({ w: 360, h: 640 });
+
+  // animate to a viewport and save it
+  const go = (v: Viewport) => {
+    x.value = withTiming(v.x);
+    y.value = withTiming(v.y);
+    zoom.value = withTiming(v.zoom);
+    onViewport(v);
+  };
+
+  useImperativeHandle(ref, () => ({
+    center: () => ({
+      x: (size.current.w / 2 - x.value) / zoom.value,
+      y: (size.current.h / 2 - y.value) / zoom.value,
+    }),
+    zoomBy: (factor) => {
+      const z = clamp(zoom.value * factor, MIN_ZOOM, MAX_ZOOM);
+      const k = z / zoom.value;
+      const cx = size.current.w / 2;
+      const cy = size.current.h / 2;
+      go({ zoom: z, x: cx - (cx - x.value) * k, y: cy - (cy - y.value) * k });
+    },
+    fit: () => go(fitViewport(live.current.items, size.current.w, size.current.h)),
+  }));
 
   /* ---------- tap: select / deselect ---------- */
   const tap = useTapGesture({
@@ -243,18 +279,16 @@ export default function Canvas({
 
   const gesture = useSimultaneousGestures(tap, doubleTap, pan, pinch);
 
-  const { width, height } = useWindowDimensions();
-
-useEffect(() => {
-  const it = items.find((i) => i._id === editingId);
-  if (!it) return;
-  const z = Math.max(zoom.value, 0.8); // zoom in a bit if it's too small to read
-  const cx = it.content.x + it.content.w / 2;
-  const cy = it.content.y + it.content.h / 2;
-  zoom.value = withTiming(z);
-  x.value = withTiming(width / 2 - cx * z);
-  y.value = withTiming(height * 0.28 - cy * z);
-}, [editingId]);
+  useEffect(() => {
+    const it = items.find((i) => i._id === editingId);
+    if (!it) return;
+    const z = Math.max(zoom.value, 0.8); // zoom in a bit if it's too small to read
+    const cx = it.content.x + it.content.w / 2;
+    const cy = it.content.y + it.content.h / 2;
+    zoom.value = withTiming(z);
+    x.value = withTiming(size.current.w / 2 - cx * z);
+    y.value = withTiming(size.current.h * 0.28 - cy * z);
+  }, [editingId]);
 
   const worldStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: x.value }, { translateY: y.value }, { scale: zoom.value }],
@@ -262,7 +296,14 @@ useEffect(() => {
 
   return (
     <GestureDetector gesture={gesture}>
-      <View style={styles.surface}>
+      <View style={[styles.surface, { backgroundColor : backgroundColor(background) }]}
+            onLayout={(e) => {
+              size.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height };
+            }}
+      >
+      {background.startsWith('http') && (
+        <Image source={{ uri: background }} style={styles.bgImage} resizeMode="cover" />
+      )}
         <Animated.View pointerEvents="box-none" style={[styles.world, worldStyle]}>
           {items.map((item) => (
             <CanvasElement
@@ -279,9 +320,12 @@ useEffect(() => {
       </View>
     </GestureDetector>
   );
-}
+});
+
+export default Canvas;
 
 const styles = StyleSheet.create({
   surface: { flex: 1, backgroundColor: PB.page, overflow: 'hidden' },
   world: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, transformOrigin: 'top left' },
+  bgImage: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
 });
