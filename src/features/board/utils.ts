@@ -8,24 +8,13 @@ export const clamp = (v: number, min: number, max: number) => Math.min(max, Math
 export function parseYouTubeId(input: string): string | null {
   const text = input.trim();
   if (/^[\w-]{11}$/.test(text)) return text;
-  let url: URL;
-  try {
-    url = new URL(text.startsWith('http') ? text : `https://${text}`);
-  } catch {
-    return null;
-  }
-  const host = url.hostname.replace(/^www\.|^m\.|^music\./, '');
-  let id: string | null = null;
-  if (host === 'youtu.be') id = url.pathname.slice(1).split('/')[0];
-  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-    if (url.pathname === '/watch') id = url.searchParams.get('v');
-    else {
-      const m = url.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})/);
-      if (m) id = m[1];
-    }
-  }
-  return id && /^[\w-]{11}$/.test(id) ? id : null;
+  const m =
+    text.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed|shorts|live|v)\/)([\w-]{11})/) ||
+    text.match(/youtube(?:-nocookie)?\.com\/watch\?(?:.*&)?v=([\w-]{11})/);
+  return m ? m[1] : null;
 }
+
+export const jitter = (n: number) => Math.round((Math.random() - 0.5) * n);
 
 /** Best-effort title lookup through YouTube's oEmbed endpoint. */
 export async function fetchYouTubeTitle(videoId: string): Promise<string> {
@@ -46,15 +35,7 @@ export async function fetchYouTubeTitle(videoId: string): Promise<string> {
 export const looksLikeImageUrl = (s: string) =>
   /^(https?:\/\/\S+\.(png|jpe?g|gif|webp|avif|svg)(\?\S*)?|data:image\/)/i.test(s.trim());
 
-/** Natural size of an image URL, or null if it fails to load. */
-// export function measureImage(src: string): Promise<{ width: number; height: number } | null> {
-//   return new Promise((resolve) => {
-//     const img = new Image();
-//     img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
-//     img.onerror = () => resolve(null);
-//     img.src = src;
-//   });
-// }
+
 
 /**
  * Largest data URL an image item can hold. The API accepts JSON bodies up to
@@ -68,49 +49,7 @@ export const MAX_IMAGE_DATA_URL = 80_000;
  * fits MAX_IMAGE_DATA_URL. GIFs/SVGs are kept as-is (so GIFs still animate)
  * and must already be small enough.
  */
-// export async function fileToDataUrl(file: File): Promise<{ src: string; width: number; height: number }> {
-//   const tooBig = 'That image is too large to save on a board (max about 60 KB for GIFs and SVGs). Try a smaller file or paste an image link instead.';
 
-//   if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
-//     const src = await new Promise<string>((resolve, reject) => {
-//       const reader = new FileReader();
-//       reader.onload = () => resolve(String(reader.result));
-//       reader.onerror = () => reject(new Error('Could not read that file'));
-//       reader.readAsDataURL(file);
-//     });
-//     if (src.length > MAX_IMAGE_DATA_URL) throw new Error(tooBig);
-//     const size = (await measureImage(src)) ?? { width: 300, height: 300 };
-//     return { src, ...size };
-//   }
-
-//   let bitmap: ImageBitmap;
-//   try {
-//     bitmap = await createImageBitmap(file);
-//   } catch {
-//     throw new Error('That file couldn’t be read as an image.');
-//   }
-//   const canvas = document.createElement('canvas');
-//   const ctx = canvas.getContext('2d');
-//   if (!ctx) throw new Error('Could not process that image');
-
-//   try {
-//     // On a board, photos show at ~300px, so 900px is plenty even when zoomed in.
-//     for (const maxDim of [900, 700, 520, 400]) {
-//       const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-//       canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-//       canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-//       ctx.clearRect(0, 0, canvas.width, canvas.height);
-//       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-//       for (const quality of [0.82, 0.7, 0.58]) {
-//         const src = canvas.toDataURL('image/webp', quality);
-//         if (src.length <= MAX_IMAGE_DATA_URL) return { src, width: canvas.width, height: canvas.height };
-//       }
-//     }
-//   } finally {
-//     bitmap.close();
-//   }
-//   throw new Error('That image couldn’t be compressed enough to save. Try a smaller one or paste an image link.');
-// }
 
 /** Fits a natural size into a box no larger than `max` on its long side. */
 export function fitSize(width: number, height: number, max = 320) {
@@ -226,11 +165,14 @@ export function fitViewport(items: CanvasItem[], width: number, height: number):
   };
 }
 
-// export function backgroundClass(bg: string): string {
-//   if (!bg) return 'pb-surface--cork';
-//   if (bg.startsWith('preset:')) return `pb-surface--${bg.slice(7)}`;
-//   return 'pb-surface--image';
-// }
+export function backgroundColor(bg: string): string {
+  switch (bg) {
+    case 'preset:metal': return '#9c9d9b';
+    case 'preset:dots': return '#f3efe7';
+    case 'preset:chalk': return '#2e3b34';
+    default: return '#b78656'; // cork
+  }
+}
 
 /* ---------------- Misc ---------------- */
 
