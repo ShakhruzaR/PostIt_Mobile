@@ -21,6 +21,11 @@ import {
   Calendar,
   LogOut,
   Upload,
+  ArrowRight,
+  ArrowLeft,
+  CopyPlus,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react-native';
 
 const ICONS = {
@@ -32,9 +37,9 @@ const ICONS = {
   video: Video,
   sticker: Sticker,
   palette: Palette,
-  front: SquareStack,
-  back: SquareStack,
-  duplicate: Copy,
+  front: ArrowUp,
+  back: ArrowDown,
+  duplicate: CopyPlus,
   rotate: RotateCcw,
   trash: Trash2,
   zoomIn: ZoomIn,
