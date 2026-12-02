@@ -210,7 +210,7 @@ export default function BoardScreen() {
       <TopBar
         title={board?.title ?? ''}
         saving={saving}
-        onHome={() => router.replace('/board')}
+        onHome={() => router.replace('/dashboard')}
         onSettings={() => setModal('settings')}
         onSignOut={signOut}
       />
