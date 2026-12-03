@@ -198,7 +198,7 @@ export default function RemindersTab({ reminders, onAdd, onUpdate, onDelete }: P
           }
         >
           <DateTimePicker
-            value={picker.value} mode="date" display="inline"
+            value={picker.value} mode="date" display="inline" themeVariant="light" accentColor={PB.ink}
             onChange={(_e, d) => d && setPicker({ ...picker, value: d })}
           />
         </AppModal>
